@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CekToken — Cek Keamanan Token Solana Sebelum Beli</title>
+<meta name="description" content="Tempel alamat token Solana, dapatkan laporan keamanan dalam bahasa sederhana: likuiditas, otoritas mint/freeze, konsentrasi holder, dan tekanan jual. Data by CoinGecko.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230b3d2e'/%3E%3Ccircle cx='50' cy='26' r='11' fill='%23e5484d'/%3E%3Ccircle cx='50' cy='50' r='11' fill='%23f5b301'/%3E%3Ccircle cx='50' cy='74' r='11' fill='%2330a46c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="traffic" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></span>
+    <span class="brand-name">CekToken</span>
+  </div>
+  <div class="topbar-actions">
+    <button id="langToggle" class="chip-btn" type="button" aria-label="Switch language">EN</button>
+    <button id="settingsToggle" class="chip-btn" type="button" aria-label="Pengaturan">⚙</button>
+  </div>
+</header>
+
+<section id="settingsPanel" class="settings hidden">
+  <label for="apiKeyInput" data-i18n="settingsLabel">Kunci API CoinGecko (opsional)</label>
+  <p class="settings-hint" data-i18n="settingsHint">Tanpa kunci pun CekToken berfungsi penuh. Jika kamu punya kunci CoinGecko Analyst/Pro, tempel di sini untuk data pasar tambahan. Kunci hanya tersimpan di browser kamu.</p>
+  <div class="settings-row">
+    <input id="apiKeyInput" type="password" autocomplete="off" placeholder="CG-…" spellcheck="false">
+    <button id="apiKeySave" class="btn-small" type="button" data-i18n="save">Simpan</button>
+  </div>
+  <p id="apiKeyStatus" class="settings-status"></p>
+</section>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="heroTitle">Sebelum beli token, cek dulu.</h1>
+    <p class="hero-sub" data-i18n="heroSub">Tempel alamat token Solana. Kami periksa tanda-tanda bahayanya dan jelaskan dengan bahasa sederhana — tanpa istilah ribet.</p>
+    <form id="checkForm" class="check-form" autocomplete="off">
+      <input id="addressInput" type="text" inputmode="text" spellcheck="false"
+             placeholder="Tempel alamat token Solana…" data-i18n-ph="inputPlaceholder"
+             aria-label="Alamat token Solana">
+      <button id="checkBtn" class="btn-primary" type="submit" data-i18n="checkBtn">Cek Token</button>
+    </form>
+    <div class="examples">
+      <span class="examples-label" data-i18n="tryExample">Coba contoh:</span>
+      <button type="button" class="example-btn" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" data-i18n="exSafe">🟢 BONK (terkenal)</button>
+      <button type="button" class="example-btn" data-mint="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm" data-i18n="exMid">🟡 WIF (menengah)</button>
+      <button type="button" class="example-btn" data-mint="E65HSSVMDA7vCC353F6uVDp4ci4q4ckRee2LUKHcpump" data-i18n="exRisky">🔴 Token baru (berisiko)</button>
+    </div>
+  </section>
+
+  <section id="statusBox" class="status hidden" role="status"></section>
+
+  <section id="result" class="result hidden">
+    <div class="verdict-card" id="verdictCard">
+      <div class="token-head">
+        <img id="tokenImg" class="token-img hidden" alt="">
+        <div class="token-names">
+          <div class="token-name" id="tokenName">—</div>
+          <div class="token-addr" id="tokenAddr">—</div>
+        </div>
+        <div class="score-ring" id="scoreRing">
+          <svg viewBox="0 0 80 80" width="76" height="76">
+            <circle cx="40" cy="40" r="34" class="ring-bg"></circle>
+            <circle cx="40" cy="40" r="34" class="ring-fg" id="ringFg"></circle>
+          </svg>
+          <div class="score-num"><span id="scoreNum">–</span><small>/100</small></div>
+        </div>
+      </div>
+      <div class="verdict-line">
+        <span class="verdict-dot" id="verdictDot"></span>
+        <span class="verdict-text" id="verdictText">—</span>
+      </div>
+      <p class="verdict-summary" id="verdictSummary"></p>
+      <div class="market-grid" id="marketGrid"></div>
+      <p class="attribution">Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> · <span data-i18n="onchainBy">data on-chain dari Solana</span></p>
+    </div>
+
+    <h2 class="checks-title" data-i18n="checksTitle">Hasil pemeriksaan</h2>
+    <div id="checksList" class="checks"></div>
+
+    <div class="share-row">
+      <button id="copyLinkBtn" class="btn-ghost" type="button" data-i18n="copyLink">🔗 Salin tautan hasil</button>
+    </div>
+    <p class="disclaimer" data-i18n="disclaimer">CekToken adalah alat bantu informasi, bukan nasihat keuangan. Skor bagus tidak menjamin token aman; selalu lakukan riset sendiri dan jangan investasikan uang yang tidak sanggup kamu relakan.</p>
+  </section>
+
+  <section class="how">
+    <h2 data-i18n="howTitle">Apa yang kami periksa?</h2>
+    <div class="how-grid">
+      <div class="how-card"><span>🖨️</span><h3 data-i18n="how1t">Bisa dicetak ulang?</h3><p data-i18n="how1p">Jika pembuat token masih memegang otoritas mint, jumlah token bisa ditambah kapan saja dan nilaimu terdilusi.</p></div>
+      <div class="how-card"><span>🧊</span><h3 data-i18n="how2t">Bisa dibekukan?</h3><p data-i18n="how2p">Otoritas freeze memungkinkan token di dompetmu dibekukan sehingga tidak bisa dijual.</p></div>
+      <div class="how-card"><span>💧</span><h3 data-i18n="how3t">Likuiditas cukup?</h3><p data-i18n="how3p">Likuiditas kecil berarti harga mudah dimanipulasi dan kamu bisa kesulitan menjual.</p></div>
+      <div class="how-card"><span>🐋</span><h3 data-i18n="how4t">Dikuasai segelintir orang?</h3><p data-i18n="how4p">Jika 10 dompet terbesar memegang sebagian besar token, satu penjualan besar bisa menjatuhkan harga.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>CekToken · <span data-i18n="footerBuilt">dibangun untuk Long Tail hackathon</span> · Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
