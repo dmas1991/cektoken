@@ -8,8 +8,7 @@ verdict (green / yellow / red) with a 0–100 score and plain-language
 explanations of every check — no jargon, mobile-first, Bahasa Indonesia
 primary UI with an English toggle.
 
-**Live demo:** _TODO: add GitHub Pages URL after deploy_
-(e.g. `https://<username>.github.io/cektoken/`)
+**Live demo:** https://dmas1991.github.io/cektoken/
 
 ## What it checks
 
